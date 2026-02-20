@@ -1,0 +1,54 @@
+@use './variables' as *;
+@use './_mixins' as*;
+@use './_reset' as*;
+@use './_layout' as*;
+
+
+header{
+    padding: 20px 30px;
+    background-color: $white;
+    border-bottom: 1px solid $light-gray;
+    @include flex-center-justcontent-spacebetween;
+    h1{
+        @include flex-center;
+        a{
+            @include flex-center;
+            color: $gray;
+            gap: 10px;
+            span{font-size: 14px; color: $primary; padding-left: 10px;}
+        }
+    }
+    nav{
+        ul{
+            @include flex-center;
+            gap: 20px;
+            li{
+                a{
+                    font-weight: 300;
+                    font-size: 14px;
+                }
+            }
+        }
+    }
+    .loginWrap{
+        position: absolute;
+        right: 30px;
+        top: 10px;
+        font-size: 12px;
+        a{
+            margin-left: 15px;
+            color: $gray;
+        }
+        .logoutBtn{
+            background: none;
+            border: none;
+            color: $primary;
+ 
+        }
+        .in{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    }
+}

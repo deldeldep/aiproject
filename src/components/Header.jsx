@@ -1,77 +1,92 @@
-import React, { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { PiAirplaneTaxiingBold } from "react-icons/pi";
-import { getAuth, onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "../firebase"; // 네 firebase.js 경로 맞춰줘
-import '../styles/header.scss';
+import { HiOutlineUser, HiOutlineMenu } from "react-icons/hi";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "../firebase";
+import "../styles/header.scss";
 
 const Header = () => {
-    const activeStyle = { color: '#3498db' };
-    const [user, setUser] = useState(null);
-    const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
 
-    // 🔥 로그인 상태 감지
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            setUser(currentUser);
-        });
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
 
-        return () => unsubscribe();
-    }, []);
+    return () => unsubscribe();
+  }, []);
 
-    // 🔥 로그아웃 함수
-    const handleLogout = async () => {
-        await signOut(auth);
-        alert("로그아웃 되었습니다.");
-        navigate("/");
-    };
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      alert("로그아웃 되었습니다.");
+      navigate("/");
+    } catch (error) {
+      console.error("로그아웃 실패:", error);
+    }
+  };
 
-    return (
-        <header>
-            <h1>
-                <Link to="/">
-                    <PiAirplaneTaxiingBold />
-                    <span>TripMate</span>
-                </Link>
-            </h1>
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <h1 className="logo">
+          <Link to="/">
+            <PiAirplaneTaxiingBold className="logo-icon" />
+            <span>TripMate</span>
+          </Link>
+        </h1>
 
-            <nav>
-                <ul>
-                    <li>
-                        <NavLink to="/" style={({ isActive }) => (isActive ? activeStyle : undefined)}>Home</NavLink>
-                    </li>
-                    <li>
-                        <NavLink to="/explore" style={({ isActive }) => (isActive ? activeStyle : undefined)}>Explore</NavLink>
-                    </li>
-                    <li>
-                        <NavLink to="/mytrip" style={({ isActive }) => (isActive ? activeStyle : undefined)}>Mytrip</NavLink>
-                    </li>
-                    <li>
-                        <NavLink to="/community" style={({ isActive }) => (isActive ? activeStyle : undefined)}>Community</NavLink>
-                    </li>
-                    <li>
-                        <NavLink to="/profile" style={({ isActive }) => (isActive ? activeStyle : undefined)}>Profile</NavLink>
-                    </li>
-                </ul>
-            </nav>
+        <nav className="gnb">
+          <ul>
+            <li>
+              <NavLink to="/" end>
+                Home
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/explore">Explore</NavLink>
+            </li>
+            <li>
+              <NavLink to="/mytrip">My Trip</NavLink>
+            </li>
+            <li>
+              <NavLink to="/community">Community</NavLink>
+            </li>
+            <li>
+              <NavLink to="/profile">Profile</NavLink>
+            </li>
+          </ul>
+        </nav>
 
-            <div className="loginWrap">
-                {user ? (
-                    <div className='in'>
-                        <p>{user.displayName || user.email}님 환영합니다</p>
-                        <button onClick={handleLogout} className="logoutBtn">
-                            로그아웃
-                        </button>
-                    </div>
-                ) : (
-                    <>
-                        <Link to="/login">로그인</Link>
-                        <Link to="/signup">회원가입</Link>
-                    </>
-                )}
+        <div className="header-user">
+          {user ? (
+            <div className="user-box">
+              <div className="user-info">
+                <HiOutlineUser />
+                <span>{user.displayName || user.email}</span>
+              </div>
+              <button onClick={handleLogout} className="logout-btn">
+                로그아웃
+              </button>
             </div>
-        </header>
-    );
+          ) : (
+            <div className="guest-links">
+              <Link to="/login">로그인</Link>
+              <Link to="/signup" className="signup-btn">
+                회원가입
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <button className="mobile-menu-btn" type="button" aria-label="메뉴 열기">
+          <HiOutlineMenu />
+        </button>
+      </div>
+    </header>
+  );
 };
 
 export default Header;

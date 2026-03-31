@@ -2,14 +2,8 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
 import { TravelContext } from "../App";
 import { fetchPlaceImage } from "../api/unsplashApi";
-import { auth } from "../firebase";
-import { db } from "../firebase";
-import {
-  doc,
-  setDoc,
-  deleteDoc,
-  onSnapshot,
-} from "firebase/firestore";
+import { auth, db } from "../firebase";
+import { doc, setDoc, deleteDoc, onSnapshot } from "firebase/firestore";
 import "../styles/ExploreDetail.scss";
 
 const ExploreDetail = () => {
@@ -24,7 +18,6 @@ const ExploreDetail = () => {
   const [loading, setLoading] = useState(true);
   const [isLiked, setIsLiked] = useState(false);
 
-  // 🔵 place 찾기
   useEffect(() => {
     if (!placeId || places.length === 0) return;
 
@@ -35,21 +28,24 @@ const ExploreDetail = () => {
     setPlace(found);
   }, [placeId, places]);
 
-  // 🔵 이미지 가져오기
   useEffect(() => {
     if (!place?.properties?.name) return;
 
     const loadImage = async () => {
-      const query = `${place.properties.name} ${place.properties.country}`;
-      const img = await fetchPlaceImage(query);
-      setImage(img);
-      setLoading(false);
+      try {
+        const query = `${place.properties.name} ${place.properties.country}`;
+        const img = await fetchPlaceImage(query);
+        setImage(img || "/img/no-image.jpg");
+      } catch {
+        setImage("/img/no-image.jpg");
+      } finally {
+        setLoading(false);
+      }
     };
 
     loadImage();
   }, [place]);
 
-  // 🔥 이미 찜했는지 실시간 체크
   useEffect(() => {
     const user = auth.currentUser;
     if (!user || !placeId) return;
@@ -63,8 +59,8 @@ const ExploreDetail = () => {
     return () => unsubscribe();
   }, [placeId]);
 
-  if (contextLoading || loading) return <p>로딩중...</p>;
-  if (!place) return <p>여행지 정보를 찾을 수 없습니다.</p>;
+  if (contextLoading || loading) return <p className="detail-loading">로딩중...</p>;
+  if (!place) return <p className="detail-loading">여행지 정보를 찾을 수 없습니다.</p>;
 
   const {
     name,
@@ -77,111 +73,116 @@ const ExploreDetail = () => {
     city,
   } = place.properties;
 
-  // 🔥 찜하기
   const handleLike = async () => {
     const user = auth.currentUser;
 
     if (!user) {
-      alert("회원가입 후 이용해주세요 😊");
+      alert("회원가입 후 이용해주세요.");
       navigate("/signup");
       return;
     }
 
-    try {
-      await setDoc(
-        doc(db, "users", user.uid, "trips", placeId),
-        {
-          name,
-          country,
-          city,
-          image,
-          status: "planned",
-          createdAt: new Date(),
-        }
-      );
-    } catch (error) {
-      console.error(error);
-    }
+    await setDoc(doc(db, "users", user.uid, "trips", placeId), {
+      name,
+      country,
+      city,
+      image,
+      status: "planned",
+      createdAt: new Date(),
+    });
   };
 
-  // 🔥 찜 취소
   const handleUnlike = async () => {
     const user = auth.currentUser;
     if (!user) return;
 
-    try {
-      await deleteDoc(
-        doc(db, "users", user.uid, "trips", placeId)
-      );
-    } catch (error) {
-      console.error(error);
-    }
+    await deleteDoc(doc(db, "users", user.uid, "trips", placeId));
   };
 
   return (
-    <div className="explore-detail">
-      <img src={image} alt={name} />
+    <main className="explore-detail">
+      {/* HERO */}
+      <section className="detail-hero">
+        <img src={image} alt={name} />
 
-      <h1>{name}</h1>
+        <div className="detail-hero__overlay">
+          <p>{country}</p>
+          <h1>{name}</h1>
+        </div>
+      </section>
 
-      <ul className="info">
-        {Array.isArray(categories) && (
-          <li>
-            <strong>카테고리</strong>
-            <span>
-              {categories
-                .map((c) => c.replaceAll(".", " · "))
-                .join(", ")}
-            </span>
-          </li>
-        )}
+      {/* CONTENT */}
+      <section className="detail-content">
+        <div className="detail-content__inner">
 
-        {district && (
-          <li>
-            <strong>지역</strong>
-            <span>{district}</span>
-          </li>
-        )}
+          <div className="detail-main">
+            <div className="detail-info">
+              <h2>여행지 정보</h2>
 
-        {(address_line1 || address_line2) && (
-          <li>
-            <strong>주소</strong>
-            <span>
-              {address_line1} {address_line2}
-            </span>
-          </li>
-        )}
+              <ul>
+                {categories && (
+                  <li>
+                    <strong>카테고리</strong>
+                    <span>
+                      {categories
+                        .map((c) => c.replaceAll(".", " · "))
+                        .join(", ")}
+                    </span>
+                  </li>
+                )}
 
-        {(city || country) && (
-          <li>
-            <strong>위치</strong>
-            <span>
-              {city} / {country}
-            </span>
-          </li>
-        )}
+                {district && (
+                  <li>
+                    <strong>지역</strong>
+                    <span>{district}</span>
+                  </li>
+                )}
 
-        {website && (
-          <li>
-            <strong>웹사이트</strong>
-            <a href={website} target="_blank" rel="noopener noreferrer">
-              {website}
-            </a>
-          </li>
-        )}
-      </ul>
+                {(address_line1 || address_line2) && (
+                  <li>
+                    <strong>주소</strong>
+                    <span>
+                      {address_line1} {address_line2}
+                    </span>
+                  </li>
+                )}
 
-      {/* 🔥 버튼 분기 */}
-      {isLiked ? (
-        <button className="likebtn liked" onClick={handleUnlike}>
-          💔 찜 취소
-        </button>
-      ) : (
-        <button className="likebtn" onClick={handleLike}>
-          ❤️ 찜하기
-        </button>
-      )}
-    </div>
+                {(city || country) && (
+                  <li>
+                    <strong>위치</strong>
+                    <span>
+                      {city} / {country}
+                    </span>
+                  </li>
+                )}
+
+                {website && (
+                  <li>
+                    <strong>웹사이트</strong>
+                    <a href={website} target="_blank" rel="noreferrer">
+                      바로가기
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            <div className="detail-action">
+              {isLiked ? (
+                <button className="like-btn liked" onClick={handleUnlike}>
+                  찜 취소
+                </button>
+              ) : (
+                <button className="like-btn" onClick={handleLike}>
+                  찜하기
+                </button>
+              )}
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
   );
 };
 

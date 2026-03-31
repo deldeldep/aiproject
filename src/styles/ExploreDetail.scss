@@ -1,44 +1,166 @@
-@use './variables' as*;
+@use "./variables" as *;
+
 .explore-detail {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 40px;
+  background: $bg;
+  min-height: 100vh;
+}
+
+.detail-loading {
+  text-align: center;
+  padding: 120px;
+  color: $text-sub;
+}
+
+/* HERO */
+.detail-hero {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  overflow: hidden;
 
   img {
     width: 100%;
-    border-radius: 16px;
-    margin-bottom: 20px;
+    height: 100%;
+    object-fit: cover;
   }
 
-  h1 {
-    font-size: 32px;
-    margin-bottom: 12px;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.2),
+      rgba(0, 0, 0, 0.4)
+    );
   }
 
-  p {
-    color: #555;
+  &__overlay {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 60px;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: $container;
+    padding: 0 24px;
+    color: $white;
+
+    p {
+      font-size: 14px;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+
+    h1 {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+  }
+}
+
+/* CONTENT */
+.detail-content {
+  &__inner {
+    max-width: $container;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+  }
+}
+
+.detail-main {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 40px;
+}
+
+/* INFO CARD */
+.detail-info {
+  background: $white;
+  border-radius: $radius-md;
+  padding: 32px;
+  box-shadow: $shadow-sm;
+
+  h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 24px;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  li {
+    display: flex;
+    margin-bottom: 16px;
     line-height: 1.6;
+
+    strong {
+      width: 100px;
+      font-weight: 700;
+      color: $text-main;
+    }
+
+    span {
+      flex: 1;
+      color: $text-sub;
+    }
+
+    a {
+      color: $primary;
+      font-weight: 600;
+      text-decoration: none;
+    }
   }
-}
-.info{
-  li{
-    line-height: 150%;
-    strong{
-    display: inline-block;
-    width: 80px;
-    font-weight: 600;
-  }
-  }
-}
-.likebtn {
-  padding: 10px 16px;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  background: #ff4d6d;
-  color: white;
 }
 
-.likebtn.liked {
-  background: #999;
+/* ACTION */
+.detail-action {
+  display: flex;
+  align-items: flex-start;
+}
+
+.like-btn {
+  width: 100%;
+  height: 54px;
+  border-radius: 14px;
+  border: none;
+  background: $primary;
+  color: $white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s;
+
+  &:hover {
+    background: $primary-dark;
+  }
+
+  &.liked {
+    background: #eef2f7;
+    color: #334155;
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .detail-main {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-action {
+    margin-top: 20px;
+  }
+
+  .detail-hero {
+    height: 320px;
+
+    h1 {
+      font-size: 28px;
+    }
+  }
 }
